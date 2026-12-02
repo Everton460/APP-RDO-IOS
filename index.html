@@ -1,0 +1,1093 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light"><head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TRACKFY | WAKECAP</title>
+<meta name="description" content="Relatórios técnicos de campo off-line">
+<meta name="theme-color" content="#f5f6fb">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="TRACKFY">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+<style>
+/* Layout: app de coluna única (máx. 560px), cabeçalho sticky com blur, wizard com barra de progresso e barra de ações fixa no rodapé */
+:root{
+  --primary:#1b3bf2; --primary-ink:#ffffff; --primary-soft:#e8ecfe; --primary-strong:#1430c9;
+  --bg:#f5f6fb; --surface:#ffffff; --surface-2:#eef0f8; --border:#dde1ee;
+  --fg:#12162b; --muted:#5d6380; --faint:#8a90ab;
+  --ok:#11845b; --ok-soft:#e3f5ed; --warn:#a15c00; --warn-soft:#fdf1df; --danger:#c62a3a; --danger-soft:#fbe6e8;
+  --header:rgba(245,246,251,.82);
+  --radius:.75rem; --font:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --shadow:0 1px 2px rgba(18,22,43,.05),0 4px 14px rgba(27,59,242,.06);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --primary:#5b74ff; --primary-ink:#ffffff; --primary-soft:#1a2150; --primary-strong:#8396ff;
+  --bg:#0c0f1d; --surface:#151a2e; --surface-2:#1c2238; --border:#2a3150;
+  --fg:#e9ecf8; --muted:#a2a9c6; --faint:#737a99;
+  --ok:#4cc995; --ok-soft:#10301f; --warn:#f0b04f; --warn-soft:#33240c; --danger:#ff6b7a; --danger-soft:#3a1519;
+  --header:rgba(12,15,29,.8); --shadow:0 1px 2px rgba(0,0,0,.3); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --primary:#5b74ff; --primary-ink:#ffffff; --primary-soft:#1a2150; --primary-strong:#8396ff;
+  --bg:#0c0f1d; --surface:#151a2e; --surface-2:#1c2238; --border:#2a3150;
+  --fg:#e9ecf8; --muted:#a2a9c6; --faint:#737a99;
+  --ok:#4cc995; --ok-soft:#10301f; --warn:#f0b04f; --warn-soft:#33240c; --danger:#ff6b7a; --danger-soft:#3a1519;
+  --header:rgba(12,15,29,.8); --shadow:0 1px 2px rgba(0,0,0,.3); color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--header)}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{margin:0;text-wrap:balance;line-height:1.2}
+.wrap{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--header);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+header.top .wrap{display:flex;align-items:center;gap:12px;padding-block:12px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.brand .t1{font-weight:800;font-size:15px;letter-spacing:.02em}
+.brand .t2{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mark{width:36px;height:36px;flex:none}
+.net{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--ok-soft);color:var(--ok)}
+.net.off{background:var(--warn-soft);color:var(--warn)}
+.net i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.iconbtn{border:1px solid var(--border);background:var(--surface);width:38px;height:38px;border-radius:10px;display:grid;place-items:center;cursor:pointer;flex:none}
+main{padding-block:20px 120px;display:flex;flex-direction:column;gap:22px}
+.section-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.section-h h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.section-h .count{font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.qa{border:0;text-align:left;cursor:pointer;border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:18px;min-height:118px}
+.qa.primary{background:var(--primary);color:var(--primary-ink)}
+.qa.secondary{background:var(--surface);border:1px solid var(--border)}
+.qa b{font-size:16px;font-weight:700}.qa span{font-size:13px;opacity:.82}
+.qa svg{width:26px;height:26px}
+.list{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.rep{display:grid;grid-template-columns:1fr auto;gap:4px 12px;cursor:pointer;text-align:left;width:100%}
+.rep:focus-visible,.qa:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.num{font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.meta{font-size:13px;color:var(--muted);grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 12px}
+.pill{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:3px 9px;border-radius:999px;align-self:start;white-space:nowrap}
+.pill.rascunho{background:var(--warn-soft);color:var(--warn)}
+.pill.concluido{background:var(--primary-soft);color:var(--primary-strong)}
+.pill.exportado{background:var(--ok-soft);color:var(--ok)}
+.pill.pendente{background:var(--warn-soft);color:var(--warn)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid var(--border);background:var(--surface);border-radius:10px;padding:10px 14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--primary-strong)}
+.btn.danger{color:var(--danger)}
+.btn.sm{padding:6px 10px;min-height:34px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn svg{width:18px;height:18px}
+.empty{text-align:center;padding:30px 20px;border:1.5px dashed var(--border);border-radius:var(--radius);display:flex;flex-direction:column;gap:10px;align-items:center;color:var(--muted)}
+.empty b{color:var(--fg);font-size:16px}
+.banner{border-radius:var(--radius);padding:12px 14px;font-size:14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.banner.warn{background:var(--warn-soft);color:var(--warn)}
+.banner.info{background:var(--primary-soft);color:var(--primary-strong)}
+.banner .btn{min-height:36px}
+/* wizard */
+.wiz-top{display:flex;flex-direction:column;gap:10px}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.steps div{height:5px;border-radius:3px;background:var(--surface-2)}
+.steps div.on{background:var(--primary)}
+.steplabel{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.steplabel b{color:var(--fg);font-size:18px;display:block;margin-top:2px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label,.lbl{font-size:13px;font-weight:600;color:var(--muted)}
+.field label em{font-style:normal;color:var(--danger)}
+input[type=text],input[type=date],select,textarea{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:11px 12px;min-height:44px}
+textarea{min-height:110px;resize:vertical;line-height:1.5}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form{display:flex;flex-direction:column;gap:16px}
+.subcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;display:flex;flex-direction:column;gap:12px}
+.subcard .hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.subcard .hd b{font-size:14px}
+.idx{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--primary-soft);color:var(--primary-strong);font-size:12px;font-weight:800;margin-right:8px;font-variant-numeric:tabular-nums}
+.ia-out{border:1px solid var(--primary);background:var(--primary-soft);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.ia-out .lbl{color:var(--primary-strong)}
+.ia-out textarea{background:var(--surface)}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.ph{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--surface-2);max-width:100%}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(10,12,25,.7);color:#fff;cursor:pointer;display:grid;place-items:center;font-size:15px;line-height:1}
+.ph .tag{position:absolute;left:4px;bottom:4px;font-size:10px;font-weight:700;background:rgba(10,12,25,.7);color:#fff;padding:2px 6px;border-radius:6px}
+.filebtn{position:relative;overflow:hidden}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.sig{display:flex;flex-direction:column;gap:8px}
+.sigpad{width:100%;height:170px;border-radius:10px;border:1.5px dashed var(--border);background:#fff;touch-action:none;display:block}
+.sigline{font-size:12px;color:var(--faint);display:flex;justify-content:space-between}
+.review dl{display:grid;grid-template-columns:minmax(110px,40%) 1fr;gap:8px 12px;margin:0;font-size:14px}
+.review dt{color:var(--muted)} .review dd{margin:0;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.review h3{font-size:14px;margin-bottom:8px}
+.prose{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.sigimg{background:#fff;border-radius:8px;border:1px solid var(--border);max-height:110px;width:100%;object-fit:contain}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--header);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom,0px)}
+.bar .wrap{display:flex;gap:10px;padding-block:12px}
+.bar .btn{flex:1}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;font-weight:600;z-index:50;max-width:calc(100% - 32px);box-shadow:var(--shadow)}
+.confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--danger)}
+.spin{width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.hint{font-size:12.5px;color:var(--faint)}
+.detail-h{display:flex;flex-direction:column;gap:6px}
+.detail-h .num{font-size:24px}
+@media (max-width:420px){.grid2{grid-template-columns:1fr}.quick{gap:10px}.qa{min-height:104px;padding:14px}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+</style>
+
+<style>
+html{-webkit-tap-highlight-color:transparent}body{margin:0}img{max-width:100%}[hidden]{display:none!important}
+.pill.edicao{background:var(--primary-soft);color:var(--primary-strong)}
+.iconbtn.sm{width:34px;height:34px;border-radius:9px;color:var(--fg)}
+.iconbtn svg{width:18px;height:18px}
+.iconbtn:disabled{opacity:.35;cursor:not-allowed}
+.iconbtn:not(:disabled):active{background:var(--primary-soft)}
+.subcard{transition:box-shadow .25s,border-color .25s}
+.subcard.moved{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+.atv-card{display:flex;flex-direction:column;gap:10px;padding-block:12px;border-top:1px solid var(--border)}
+.atv-card:first-of-type{border-top:0;padding-top:4px}
+.atv-h{display:flex;align-items:center;font-weight:700;font-size:14px}
+.banner b{font-weight:700}
+@media (prefers-reduced-motion:reduce){.subcard{transition:none}}
+
+/* ---------- assinatura: proporção fixa, não distorce ao girar a tela ---------- */
+.sig-row{display:grid;gap:16px}
+.sigpad{height:auto;aspect-ratio:2.2/1;max-width:100%}
+
+.act-body{display:flex;flex-direction:column;gap:12px}
+.act-text,.act-media{display:flex;flex-direction:column;gap:10px;min-width:0}
+
+/* ---------- tablet (Redmi Pad e similares): retrato ~800dp, paisagem ~1280dp ---------- */
+@media (min-width:720px){
+  body{font-size:16px}
+  .wrap{max-width:1000px}
+  main{padding-block:28px 132px;gap:28px}
+  header.top .wrap{padding-block:14px}
+  .brand .t1{font-size:17px}.brand .t2{font-size:13px}
+  .mark{width:42px;height:42px}
+
+  .quick{gap:16px}
+  .qa{flex-direction:row;align-items:center;gap:18px;min-height:112px;padding:20px 22px}
+  .qa svg{width:32px;height:32px;flex:none}
+  .qa b{font-size:18px}
+
+  /* listas de relatórios e rascunhos em colunas */
+  .list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+  .list > .section-h,.list > .empty{grid-column:1/-1}
+
+  .form{gap:20px}
+  .grid2{gap:16px}
+  input[type=text],input[type=date],select,textarea{min-height:48px;font-size:16px}
+  textarea{min-height:140px}
+  .btn{min-height:46px}
+  .btn.sm{min-height:38px;font-size:14px}
+  .iconbtn.sm{width:40px;height:40px}
+
+  .photos{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .ph .tag{font-size:11.5px;padding:3px 8px}
+  .ph button{width:32px;height:32px;font-size:18px}
+
+  /* assinaturas lado a lado */
+  .sig-row{grid-template-columns:1fr 1fr}
+
+  /* revisão e detalhe em duas colunas; atividades ocupam a largura toda */
+  .review.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+  .review > .wide,.review > .banner{grid-column:1/-1}
+  .review h3{font-size:15px}
+  .review dl{font-size:15px}
+  .atv-card .photos{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+
+  /* barra de ações compacta à direita */
+  .bar .wrap{justify-content:flex-end}
+  .bar .btn{flex:0 1 260px}
+  .toast{font-size:15px}
+}
+@media (min-width:1100px){
+  .wrap{max-width:1180px}
+  .list{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .quick{grid-template-columns:repeat(2,minmax(0,1fr));max-width:820px}
+  /* paisagem: texto da atividade à esquerda, fotos à direita */
+  .act-body{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+  .act-body textarea{min-height:190px}
+}
+</style>
+
+<style>
+/* iPhone/iPad: campos com 16px evitam o zoom automático do Safari ao tocar */
+input[type=text],input[type=date],select,textarea{font-size:16px}
+html{-webkit-text-size-adjust:100%}
+body{overscroll-behavior-y:none}
+.install-hint{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;margin-top:12px;
+  background:var(--primary-soft);color:var(--primary-strong);border-radius:var(--radius);padding:12px 14px;font-size:14px}
+.install-hint b{font-weight:700}
+.install-hint svg{width:18px;height:18px;vertical-align:-3px}
+.install-hint .btn{flex:none}
+.pwa-share{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surface);border-top:1px solid var(--border);
+  box-shadow:0 -8px 24px rgba(18,22,43,.12);padding-bottom:env(safe-area-inset-bottom,0px)}
+.pwa-share .wrap{display:flex;flex-direction:column;gap:12px;padding-block:16px}
+.pwa-share b{display:block;font-size:16px}
+.pwa-share span{font-size:13.5px;color:var(--muted)}
+.pwa-share .row .btn{flex:1;white-space:nowrap}
+.pwa-share .row .btn.primary{flex:2}
+@media (min-width:720px){.pwa-share .wrap{flex-direction:row;align-items:center;justify-content:space-between}.pwa-share .row .btn{flex:0 0 auto}}
+</style>
+
+</head><body>
+<header class="top"><div class="wrap">
+  <a href="#" class="brand" style="color:inherit;text-decoration:none" aria-label="Início">
+    <svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#1b3bf2"/><path d="M11 25l9-9 9 9" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 29h10" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/></svg>
+    <div style="min-width:0"><div class="t1">TRACKFY | WAKECAP</div><div class="t2" id="subtitle">Relatório de Atividades</div></div>
+  </a>
+  <span class="net" id="net"><i></i><span>On-line</span></span>
+</div></header>
+
+<div class="wrap" id="installHint" hidden><div class="install-hint">
+  <span>Instale antes de começar: no Safari, toque em <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg> <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>. Use sempre pelo ícone: assim funciona sem internet e os dados ficam guardados (os dados do Safari e do ícone ficam separados).</span>
+  <button class="btn sm" id="installHintClose" type="button">Entendi</button>
+</div></div>
+<div class="pwa-share" id="pwaShare" hidden><div class="wrap">
+  <div><b id="pwaShareTitle"></b><span id="pwaShareHint"></span></div>
+  <div class="row"><button class="btn primary" id="pwaShareBtn" type="button">Salvar / compartilhar</button><button class="btn" id="pwaShareClose" type="button">Fechar</button></div>
+</div></div>
+<div class="wrap"><main id="app"></main></div>
+<div class="bar" id="bar" hidden><div class="wrap" id="barInner"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const ICON = {
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>',
+  users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2"/><circle cx="10" cy="8" r="4"/><path d="M21 21v-2a4 4 0 0 0-3-3.85M16 4.13a4 4 0 0 1 0 7.75"/></svg>',
+  spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>',
+  cam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>',
+  img: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/></svg>',
+  mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+  sync: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></svg>',
+  down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>',
+  drive: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M8 3h8l6 10-4 7H6l-4-7z"/><path d="M8 3l6 10H2M16 3l-6 10 4 7"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+};
+
+
+/* TRACKFY | WAKECAP — versão APK (standalone, dados no aparelho) */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const genId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+const fmtDate = s => { if (!s) return "—"; const [y, m, d] = String(s).slice(0, 10).split("-"); return d ? `${d}/${m}/${y}` : s; };
+const anoDe = s => parseInt(String(s || today()).slice(0, 4), 10) || new Date().getFullYear();
+const pad4 = n => String(n).padStart(4, "0");
+const pad2 = n => String(n || 0).padStart(2, "0");
+/* nome seguro para pasta/arquivo no Android */
+const safeName = s => String(s || "").replace(/[\\/:*?"<>|\u0000-\u001f]+/g, " ").replace(/\s+/g, " ").trim().replace(/^\.+/, "").slice(0, 60);
+/* "Documents/TRACKFY/Relatorios/Cliente/" -> "Documentos › TRACKFY › Relatorios › Cliente" */
+const prettyDir = d => String(d || "").replace(/^Documents\//, "Documentos/").replace(/^Download\//, "Downloads/").split("/").filter(Boolean).join(" › ");
+const clone = o => JSON.parse(JSON.stringify(o));
+const ICON2 = {
+  up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>',
+  down2: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
+  edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
+};
+Object.assign(ICON, ICON2);
+let toastT;
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 3200); }
+
+/* ===================== armazenamento (iPhone/iPad: banco IndexedDB no aparelho) =====================
+   Leituras síncronas a partir da memória; gravações vão para o IndexedDB em seguida.
+   Fotos (pho_*) não ficam todas na memória: são carregadas só quando aparecem na tela,
+   na exportação ou no backup. */
+const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+const kv = (() => {
+  const mem = new Map(), photoKeys = new Set(), photoMem = new Map();
+  let db = null, warned = false;
+  const isPho = k => k.startsWith("pho_");
+  const req = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  const store = mode => db.transaction("kv", mode).objectStore("kv");
+  function warn() {
+    if (warned) return; warned = true;
+    toast("Não foi possível salvar no aparelho. Verifique o espaço livre e faça um backup.");
+  }
+  function persist(op) {
+    if (!db) return;
+    try {
+      const tx = db.transaction("kv", "readwrite");
+      op(tx.objectStore("kv"));
+      tx.onerror = tx.onabort = warn;
+    } catch { warn(); }
+  }
+  const ready = (async () => {
+    try {
+      db = await new Promise((res, rej) => {
+        const r = indexedDB.open("trackfy", 1);
+        r.onupgradeneeded = () => r.result.createObjectStore("kv");
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej(r.error);
+      });
+      const keys = await req(store("readonly").getAllKeys());
+      keys.filter(isPho).forEach(k => photoKeys.add(k));
+      const other = keys.filter(k => !isPho(k));
+      const st = store("readonly");
+      const vals = await Promise.all(other.map(k => req(st.get(k))));
+      other.forEach((k, i) => mem.set(k, vals[i]));
+      try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch {}
+    } catch (e) {
+      db = null;
+      setTimeout(() => toast("O armazenamento do aparelho não está disponível. Os dados desta sessão não serão guardados."), 300);
+    }
+  })();
+  return {
+    native: true,
+    ready,
+    get(k) { return (isPho(k) ? photoMem.get(k) : mem.get(k)) ?? null; },
+    put(k, v) {
+      if (isPho(k)) { photoKeys.add(k); photoMem.set(k, v); } else mem.set(k, v);
+      persist(s => s.put(v, k));
+    },
+    del(k) {
+      photoKeys.delete(k); photoMem.delete(k); mem.delete(k);
+      persist(s => s.delete(k));
+    },
+    list(prefix) {
+      const src = prefix.startsWith("pho_") ? photoKeys : mem.keys();
+      return [...src].filter(k => k.startsWith(prefix));
+    },
+    async loadPhotos(keys) {
+      if (!db) return;
+      const need = [...new Set(keys)].filter(k => photoKeys.has(k) && !photoMem.has(k));
+      if (!need.length) return;
+      const st = store("readonly");
+      const vals = await Promise.all(need.map(k => req(st.get(k))));
+      need.forEach((k, i) => { if (typeof vals[i] === "string") photoMem.set(k, vals[i]); });
+    },
+    forgetPhotos() { photoMem.clear(); },
+    saveFile() { throw new Error("use offerFile"); },
+    getJSON(k) { const r = this.get(k); if (!r) return null; try { return JSON.parse(r); } catch { return null; } },
+    putJSON(k, o) { this.put(k, JSON.stringify(o)); },
+  };
+})();
+/* fotos pedidas pela tela: carrega do banco e preenche as <img data-pid> já desenhadas */
+const wantedPhotos = new Set(); let wantT = 0;
+function wantPhoto(pid) {
+  wantedPhotos.add(pid);
+  if (wantT) return;
+  wantT = setTimeout(async () => {
+    wantT = 0;
+    const ids = [...wantedPhotos]; wantedPhotos.clear();
+    await kv.loadPhotos(ids.map(i => "pho_" + i));
+    ids.forEach(id => {
+      const v = kv.get("pho_" + id);
+      if (v) document.querySelectorAll('img[data-pid="' + id + '"]').forEach(im => { im.src = v; });
+    });
+  }, 0);
+}
+
+/* ===================== repositórios ===================== */
+const repo = {
+  clientes: () => kv.list("cli_").map(k => ({ id: k.slice(4), ...kv.getJSON(k) })).filter(c => c.nome).sort((a, b) => a.nome.localeCompare(b.nome)),
+  saveCliente: c => { const { id, ...rest } = c; kv.putJSON("cli_" + id, rest); },
+  delCliente: id => kv.del("cli_" + id),
+  relatorios: () => kv.list("rel_").map(k => ({ id: k.slice(4), ...kv.getJSON(k) })).filter(r => r.numero_relatorio).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)),
+  relatorio: id => { const r = kv.getJSON("rel_" + id); return r ? { id, ...r } : null; },
+  saveRelatorio: r => { const { id, ...rest } = r; kv.putJSON("rel_" + id, rest); },
+  drafts: () => kv.list("dft_").map(k => kv.getJSON(k)).filter(Boolean).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)),
+  draft: id => kv.getJSON("dft_" + id),
+  saveDraft: d => kv.putJSON("dft_" + d.id, { ...d, updatedAt: Date.now() }),
+  delDraft: id => kv.del("dft_" + id),
+  numero: (cid, ano) => (kv.getJSON(`num_${cid}_${ano}`) || {}).proximo_numero || 1,
+  setNumero: (cid, ano, n) => kv.putJSON(`num_${cid}_${ano}`, { cliente_id: cid, ano, proximo_numero: n }),
+  cfg: () => kv.getJSON("cfg") || {},
+  setCfg: c => kv.putJSON("cfg", c),
+};
+const photoCache = new Map();
+function photoSrc(p) {
+  if (!p) return "";
+  if (p.local) return p.local;
+  const v = kv.get("pho_" + p.pid);
+  if (v) return v;
+  wantPhoto(p.pid);
+  return BLANK;
+}
+function savePhoto(dataUrl) { const pid = genId(); kv.put("pho_" + pid, dataUrl); photoCache.set(pid, dataUrl); return { pid }; }
+function delPhoto(p) { if (p && p.pid) { kv.del("pho_" + p.pid); photoCache.delete(p.pid); } }
+const allPhotos = f => [...(f.atividades_lista || []).flatMap(a => a.fotos || []), ...(f.fotos || [])];
+/* fotos que pertencem ao relatório original (não podem ser apagadas durante uma edição ainda não salva) */
+function origPids(reportId) { const r = reportId && repo.relatorio(reportId); return new Set(r ? allPhotos(r).map(p => p.pid) : []); }
+function releasePhoto(p) { if (S.form && S.form.editOf && origPids(S.form.editOf).has(p && p.pid)) return; delPhoto(p); }
+/* descarta um rascunho; numa edição, preserva as fotos do relatório original */
+function discardDraft(d) {
+  const keep = origPids(d.editOf);
+  allPhotos(d).filter(p => !keep.has(p.pid)).forEach(delPhoto);
+  repo.delDraft(d.id);
+}
+/* numera as evidências em sequência: atividades na ordem, depois evidências gerais */
+function numberedEvidence(r) {
+  let n = 0;
+  const atividades = (r.atividades_lista || []).map(a => ({ texto: a.texto || "", fotos: (a.fotos || []).map(p => ({ ...p, n: ++n })) }));
+  const gerais = (r.fotos || []).map(p => ({ ...p, n: ++n }));
+  return { atividades, gerais, total: n };
+}
+function formFromReport(r) {
+  const ativ = (r.atividades_lista || []).map(a => ({ texto: a.texto || "", fotos: clone(a.fotos || []) }));
+  return {
+    id: r.id, editOf: r.id, step: 1, cliente_id: r.cliente_id || "", cliente_nome: r.cliente_nome || "",
+    numero_relatorio: r.numero_relatorio, numero_auto: false, responsavel: r.responsavel || "",
+    data_emissao: r.data_emissao || today(), departamento: r.departamento || "",
+    pessoas_envolvidas: clone(r.pessoas_envolvidas || []),
+    atividades_lista: ativ.length ? ativ : [{ texto: "", fotos: [] }],
+    observacoes_finais: r.observacoes_finais || "", fotos: clone(r.fotos || []),
+    assinatura_responsavel: r.assinatura_responsavel || "", assinatura_supervisor: r.assinatura_supervisor || "",
+    status: "rascunho",
+  };
+}
+const nextRev = r => (r.revisao || 0) + (r.status === "exportado" ? 1 : 0);
+
+/* ===================== estado ===================== */
+const S = { clientes: [], relatorios: [], drafts: [], form: null, view: "home", ui: {} };
+const STEPS = ["Identificação", "Atividades", "Conclusão", "Assinaturas", "Revisão"];
+
+function previewNumero(c, ano) { return `${c.prefixo_relatorio || "R01"}-${ano}-${pad4(repo.numero(c.id, ano))}`; }
+function reservarNumero(c, ano) { const n = repo.numero(c.id, ano); repo.setNumero(c.id, ano, n + 1); return `${c.prefixo_relatorio || "R01"}-${ano}-${pad4(n)}`; }
+
+function novoForm() {
+  return {
+    id: genId(), step: 1, cliente_id: "", cliente_nome: "", numero_relatorio: "", numero_auto: true,
+    responsavel: repo.cfg().responsavel || "", data_emissao: today(), departamento: "",
+    pessoas_envolvidas: [], atividades_lista: [{ texto: "", fotos: [] }],
+    observacoes_finais: "", fotos: [], assinatura_responsavel: "", assinatura_supervisor: "", status: "rascunho",
+  };
+}
+
+/* ===================== rotas ===================== */
+function loadAll() {
+  try { S.clientes = repo.clientes(); S.relatorios = repo.relatorios(); S.drafts = repo.drafts(); }
+  catch (e) { toast("Erro ao ler os dados: " + e.message); }
+}
+function route() {
+  kv.forgetPhotos();
+  const h = location.hash.replace(/^#/, "");
+  window.scrollTo(0, 0);
+  S.ui.confirm = null; S.ui.exportMsg = null; S.ui.exportErr = false;
+  loadAll();
+  if (h === "novo" || h.startsWith("rascunho-")) {
+    if (h.startsWith("rascunho-")) { const d = repo.draft(h.slice(9)); S.form = d ? clone(d) : novoForm(); }
+    else if (!S.form) S.form = novoForm();
+    S.view = "novo";
+  } else if (h === "clientes") S.view = "clientes";
+  else if (h.startsWith("relatorio-")) { S.view = "detalhe"; S.ui.detalheId = h.slice(10); }
+  else { S.view = "home"; S.form = null; }
+  render();
+}
+function go(hash) { if (location.hash.replace(/^#/, "") === hash) route(); else location.hash = hash; }
+
+/* ===================== render ===================== */
+function render() {
+  const app = $("#app"), bar = $("#bar");
+  bar.hidden = true;
+  $("#subtitle").textContent = { home: "Relatório de Atividades", novo: S.form && S.form.editOf ? "Editar relatório" : "Novo relatório", clientes: "Clientes e backup", detalhe: "Detalhe do relatório" }[S.view];
+  if (S.view === "home") app.innerHTML = viewHome();
+  else if (S.view === "clientes") app.innerHTML = viewClientes();
+  else if (S.view === "detalhe") app.innerHTML = viewDetalhe();
+  else { app.innerHTML = viewWizard(); bar.hidden = false; $("#barInner").innerHTML = wizardBar(); mountSigs(); }
+}
+function rerenderKeepScroll() { const y = window.scrollY; render(); window.scrollTo(0, y); }
+const statusLabel = s => s === "exportado" ? "Exportado" : s === "concluido" ? "Concluído" : s;
+
+function viewHome() {
+  const drafts = S.drafts.map(d => {
+    const ask = S.ui.confirm === "d:" + d.id;
+    const ed = !!d.editOf;
+    return `<div class="card rep" style="cursor:default">
+      <div class="num">${esc(d.numero_relatorio || "Sem número")}</div><span class="pill ${ed ? "edicao" : "rascunho"}">${ed ? "Em edição" : "Rascunho"}</span>
+      <div class="meta"><span>${esc(d.cliente_nome || "Cliente não definido")}</span><span>Passo ${d.step || 1} de 5</span><span>${new Date(d.updatedAt || Date.now()).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}</span></div>
+      <div class="row" style="grid-column:1/-1;margin-top:8px">
+      ${ask ? `<span class="confirm">${ed ? "Descartar as alterações? O relatório salvo continua como estava." : "Excluir este rascunho e suas fotos?"} <button class="btn sm danger" data-act="draft-del" data-id="${d.id}">${ed ? "Descartar" : "Excluir"}</button><button class="btn sm" data-act="cancel">Manter</button></span>`
+            : `<button class="btn sm primary" data-act="draft-open" data-id="${d.id}">Continuar</button><button class="btn sm danger" data-act="ask" data-key="d:${d.id}">${ICON.trash} ${ed ? "Descartar" : "Excluir"}</button>`}
+      </div></div>`;
+  }).join("");
+  const reps = S.relatorios.map(r => `
+    <button class="card rep" data-act="open-rep" data-id="${esc(r.id)}">
+      <div class="num">${esc(r.numero_relatorio)}</div><span class="pill ${esc(r.status)}">${esc(statusLabel(r.status))}</span>
+      <div class="meta"><span>${esc(r.cliente_nome || "—")}</span><span>${esc(r.responsavel)}</span><span>${fmtDate(r.data_emissao)}</span><span>Rev. ${pad2(r.revisao)}</span></div>
+    </button>`).join("");
+  return `
+  <div class="quick">
+    <button class="qa primary" data-act="new">${ICON.plus}<div><b>Novo Relatório</b><br><span>Wizard em 5 passos</span></div></button>
+    <button class="qa secondary" data-act="goto" data-to="clientes">${ICON.users}<div><b>Clientes</b><br><span>${S.clientes.length} cadastrado${S.clientes.length === 1 ? "" : "s"}</span></div></button>
+  </div>
+  ${S.drafts.length ? `<section class="list"><div class="section-h"><h2>Rascunhos</h2><span class="count">${S.drafts.length}</span></div>${drafts}</section>` : ""}
+  <section class="list"><div class="section-h"><h2>Relatórios emitidos</h2><span class="count">${S.relatorios.length}</span></div>
+  ${S.relatorios.length ? reps : `<div class="empty">${ICON.doc.replace("<svg", '<svg width="34" height="34"')}<b>Nenhum relatório emitido</b><span>Cadastre um cliente e crie o primeiro relatório. A numeração ${new Date().getFullYear()}-0001 é gerada sozinha.</span><button class="btn primary" data-act="new">${ICON.plus} Criar relatório</button></div>`}
+  </section>`;
+}
+
+function viewClientes() {
+  const rows = S.clientes.map(c => {
+    const ask = S.ui.confirm === "c:" + c.id;
+    return `<div class="card" style="display:flex;flex-direction:column;gap:8px">
+      <div class="row" style="justify-content:space-between"><b>${esc(c.nome)}</b><span class="pill concluido">${esc(c.prefixo_relatorio || "R01")}</span></div>
+      <div class="meta" style="font-size:13px"><span>Próximo: <span class="num">${esc(previewNumero(c, new Date().getFullYear()))}</span></span>${c.pasta_drive ? `<span>Drive: ${esc(c.pasta_drive)}</span>` : ""}</div>
+      <div class="row">${ask ? `<span class="confirm">Excluir ${esc(c.nome)}? Relatórios emitidos continuam salvos. <button class="btn sm danger" data-act="cli-del" data-id="${esc(c.id)}">Excluir</button><button class="btn sm" data-act="cancel">Manter</button></span>` : `<button class="btn sm danger" data-act="ask" data-key="c:${esc(c.id)}">${ICON.trash} Excluir</button>`}</div>
+    </div>`;
+  }).join("");
+  return `
+  <div class="row"><button class="btn ghost sm" data-act="goto" data-to="">${ICON.back} Início</button></div>
+  <form class="card form" id="cliForm" autocomplete="off">
+    <h2 style="font-size:17px">Novo cliente</h2>
+    <div class="field"><label for="c_nome">Nome do cliente <em>*</em></label><input type="text" id="c_nome" name="nome" placeholder="Ex.: Construtora Atlântico" required></div>
+    <div class="grid2">
+      <div class="field"><label for="c_pref">Prefixo do relatório</label><input type="text" id="c_pref" name="prefixo_relatorio" value="R01" maxlength="8"></div>
+      <div class="field"><label for="c_drive">Pasta do Drive</label><input type="text" id="c_drive" name="pasta_drive" placeholder="Relatórios/Atlântico"></div>
+    </div>
+    <span class="hint">Os números seguem o formato PREFIXO-ANO-0001 e reiniciam a cada ano.</span>
+    <button class="btn primary" type="submit">${ICON.plus} Cadastrar cliente</button>
+  </form>
+  <section class="list"><div class="section-h"><h2>Clientes cadastrados</h2><span class="count">${S.clientes.length}</span></div>
+  ${rows || `<div class="empty"><b>Nenhum cliente ainda</b><span>Cadastre o primeiro cliente acima para liberar a numeração automática.</span></div>`}</section>
+  <section class="card form">
+    <h2 style="font-size:17px">Backup dos dados</h2>
+    <span class="hint">Os dados ficam só neste celular. Gere um backup de vez em quando e guarde o arquivo no Drive ou no computador. Desinstalar o app apaga tudo.</span>
+    <div class="tools"><button class="btn" data-act="backup">${ICON.down} Salvar backup</button>
+    <label class="btn filebtn">${ICON.sync} Restaurar backup<input type="file" data-restore="1"></label></div>
+    ${S.ui.restoreAsk ? `<span class="confirm">Restaurar ${S.ui.restoreAsk.count} itens? Itens com o mesmo código serão substituídos. <button class="btn sm danger" data-act="restore-ok">Restaurar</button><button class="btn sm" data-act="restore-cancel">Cancelar</button></span>` : ""}
+  </section>`;
+}
+
+/* ---------- wizard ---------- */
+function photosGrid(list, path, removable = true) {
+  return `<div class="photos">${list.map((p, i) => `<div class="ph"><img src="${esc(photoSrc(p))}" data-pid="${esc(p.pid || "")}" alt="Foto ${i + 1}">${removable ? `<button type="button" aria-label="Remover foto" data-act="photo-del" data-path="${path}" data-i="${i}">×</button>` : ""}</div>`).join("")}</div>`;
+}
+const photoTools = path => `<label class="btn sm filebtn">${ICON.cam} Adicionar foto<input type="file" accept="image/*" data-photo="${path}"></label>`;
+const dictate = path => `<button type="button" class="btn sm" data-act="dictate" data-target="${path}">${ICON.mic} Ditar</button>`;
+
+function viewWizard() {
+  const f = S.form, st = f.step;
+  const bars = STEPS.map((_, i) => `<div class="${i < st ? "on" : ""}"></div>`).join("");
+  let body = "";
+  if (st === 1) {
+    const opts = S.clientes.map(c => `<option value="${esc(c.id)}" ${c.id === f.cliente_id ? "selected" : ""}>${esc(c.nome)} · ${esc(c.prefixo_relatorio || "R01")}</option>`).join("");
+    const pessoas = f.pessoas_envolvidas.map((p, i) => `
+      <div class="subcard"><div class="hd"><b><span class="idx">${i + 1}</span>Pessoa</b><button type="button" class="btn sm danger" data-act="pessoa-del" data-i="${i}">Remover</button></div>
+      <div class="field"><label for="p_n${i}">Nome</label><input type="text" id="p_n${i}" data-bind="pessoas_envolvidas.${i}.nome" value="${esc(p.nome)}"></div>
+      <div class="grid2"><div class="field"><label for="p_f${i}">Função</label><input type="text" id="p_f${i}" data-bind="pessoas_envolvidas.${i}.funcao" value="${esc(p.funcao)}"></div>
+      <div class="field"><label for="p_e${i}">Empresa</label><input type="text" id="p_e${i}" data-bind="pessoas_envolvidas.${i}.empresa" value="${esc(p.empresa)}"></div></div></div>`).join("");
+    body = `
+      <div class="field"><label for="f_cli">Cliente</label>
+        <select id="f_cli" data-act-change="cliente"><option value="">${S.clientes.length ? "Selecione o cliente" : "Cadastre um cliente primeiro"}</option>${opts}</select>
+        ${!S.clientes.length ? `<button type="button" class="btn sm ghost" style="align-self:flex-start" data-act="goto" data-to="clientes">Ir para Clientes</button>` : ""}</div>
+      <div class="field"><label for="f_num">Número do relatório <em>*</em></label><input type="text" id="f_num" data-bind="numero_relatorio" data-manual="1" value="${esc(f.numero_relatorio)}" placeholder="Gerado ao escolher o cliente" style="font-variant-numeric:tabular-nums">
+        <span class="hint">${f.editOf ? "Número do relatório original. Ele é mantido na edição." : f.numero_auto ? "Número provisório. O definitivo é reservado ao finalizar." : "Número digitado manualmente."}</span></div>
+      <div class="field"><label for="f_resp">Responsável <em>*</em></label><input type="text" id="f_resp" data-bind="responsavel" value="${esc(f.responsavel)}" placeholder="Nome do técnico"></div>
+      <div class="grid2">
+        <div class="field"><label for="f_data">Data de emissão <em>*</em></label><input type="date" id="f_data" data-bind="data_emissao" value="${esc(f.data_emissao)}"></div>
+        <div class="field"><label for="f_dep">Departamento</label><input type="text" id="f_dep" data-bind="departamento" value="${esc(f.departamento)}" placeholder="Ex.: Implantação"></div>
+      </div>
+      <div class="section-h" style="margin-top:6px"><h2>Pessoas envolvidas</h2><span class="count">${f.pessoas_envolvidas.length}</span></div>
+      ${pessoas}
+      <button type="button" class="btn" data-act="pessoa-add">${ICON.plus} Adicionar pessoa</button>`;
+  } else if (st === 2) {
+    const n = f.atividades_lista.length;
+    body = (n > 1 ? `<span class="hint">Use as setas para mudar a ordem das atividades. A ordem aqui é a mesma do relatório exportado.</span>` : "") +
+      f.atividades_lista.map((a, i) => `
+      <div class="subcard" id="atv${i}"><div class="hd"><b><span class="idx">${i + 1}</span>Atividade</b>
+        <div class="row" style="gap:6px">${n > 1 ? `
+          <button type="button" class="iconbtn sm" data-act="ativ-up" data-i="${i}" aria-label="Mover atividade ${i + 1} para cima" ${i === 0 ? "disabled" : ""}>${ICON.up}</button>
+          <button type="button" class="iconbtn sm" data-act="ativ-down" data-i="${i}" aria-label="Mover atividade ${i + 1} para baixo" ${i === n - 1 ? "disabled" : ""}>${ICON.down2}</button>
+          <button type="button" class="btn sm danger" data-act="ativ-del" data-i="${i}">Remover</button>` : ""}</div></div>
+      <div class="act-body">
+        <div class="act-text">
+          <textarea id="a_t${i}" data-bind="atividades_lista.${i}.texto" placeholder="Descreva o que foi feito: local, equipamento, sensores, gateways, testes…">${esc(a.texto)}</textarea>
+          <div class="tools">${dictate(`atividades_lista.${i}.texto`)}</div>
+        </div>
+        <div class="act-media">
+          <span class="lbl">Fotos desta atividade · ${a.fotos.length}</span>
+          ${a.fotos.length ? photosGrid(a.fotos, `atividades_lista.${i}.fotos`) : ""}
+          <div class="tools">${photoTools(`atividades_lista.${i}.fotos`)}</div>
+        </div>
+      </div>
+      </div>`).join("") +
+      `<button type="button" class="btn" data-act="ativ-add">${ICON.plus} Adicionar atividade</button>
+       <div class="subcard"><div class="hd"><b>Evidências gerais</b><span class="hint">${f.fotos.length} foto${f.fotos.length === 1 ? "" : "s"}</span></div>
+       ${f.fotos.length ? photosGrid(f.fotos, "fotos") : `<span class="hint">Fotos que não pertencem a uma atividade específica.</span>`}
+       <div class="tools">${photoTools("fotos")}</div></div>`;
+  } else if (st === 3) {
+    body = `<div class="field"><label for="f_obs">Conclusão e parecer</label>
+      <textarea id="f_obs" data-bind="observacoes_finais" rows="8" placeholder="Situação final, pendências, recomendações ao cliente…">${esc(f.observacoes_finais)}</textarea></div>
+      <div class="tools">${dictate("observacoes_finais")}</div>`;
+  } else if (st === 4) {
+    body = `<div class="sig-row">
+      <div class="sig subcard"><div class="hd"><b>Responsável técnico <span style="color:var(--danger)">*</span></b><button type="button" class="btn sm ghost" data-act="sig-clear" data-k="assinatura_responsavel">Limpar</button></div>
+        <canvas class="sigpad" data-sig="assinatura_responsavel" aria-label="Área de assinatura do responsável"></canvas>
+        <div class="sigline"><span>${esc(f.responsavel || "Responsável")}</span><span>Assine com o dedo</span></div></div>
+      <div class="sig subcard"><div class="hd"><b>Supervisor / representante do cliente</b><button type="button" class="btn sm ghost" data-act="sig-clear" data-k="assinatura_supervisor">Limpar</button></div>
+        <canvas class="sigpad" data-sig="assinatura_supervisor" aria-label="Área de assinatura do supervisor"></canvas>
+        <div class="sigline"><span>Opcional</span><span>Assine com o dedo</span></div></div></div>`;
+  } else {
+    const ab = activityBlocks(f);
+    body = `<div class="review form">
+      <div class="card wide"><h3>Identificação</h3><dl>
+        <dt>Número</dt><dd class="num">${esc(f.numero_relatorio || "—")}</dd><dt>Cliente</dt><dd>${esc(f.cliente_nome || "—")}</dd>
+        <dt>Responsável</dt><dd>${esc(f.responsavel || "—")}</dd><dt>Data</dt><dd>${fmtDate(f.data_emissao)}</dd>
+        <dt>Departamento</dt><dd>${esc(f.departamento || "—")}</dd>
+        <dt>Pessoas</dt><dd>${f.pessoas_envolvidas.filter(p => p.nome).map(p => esc(p.nome) + (p.funcao ? ` (${esc(p.funcao)})` : "")).join(", ") || "—"}</dd>
+      </dl></div>
+      <div class="card wide"><h3>Atividades e evidências · ${f.atividades_lista.length} atividade${f.atividades_lista.length === 1 ? "" : "s"}, ${ab.total} foto${ab.total === 1 ? "" : "s"}</h3>${ab.blocks}</div>
+      ${ab.gerais}
+      <div class="card"><h3>Conclusão</h3><p class="prose" style="margin:0">${esc(f.observacoes_finais || "—")}</p></div>
+      <div class="card"><h3>Assinaturas</h3><div class="grid2">
+        <div>${f.assinatura_responsavel ? `<img class="sigimg" src="${f.assinatura_responsavel}" alt="Assinatura do responsável">` : '<span class="hint" style="color:var(--danger)">Falta a assinatura do responsável</span>'}<div class="hint">Responsável técnico</div></div>
+        <div>${f.assinatura_supervisor ? `<img class="sigimg" src="${f.assinatura_supervisor}" alt="Assinatura do supervisor">` : '<span class="hint">Sem assinatura</span>'}<div class="hint">Supervisor</div></div>
+      </div></div></div>`;
+  }
+  return `
+  <div class="wiz-top">
+    <div class="row" style="justify-content:space-between"><button class="btn ghost sm" data-act="goto" data-to="">${ICON.back} Início</button><button class="btn sm" data-act="save-draft">Salvar rascunho</button></div>
+    <div class="steplabel"><div>Passo ${st} de 5<b>${STEPS[st - 1]}</b></div><span class="num" style="align-self:end;font-size:13px;color:var(--muted)">${esc(f.numero_relatorio)}</span></div>
+    <div class="steps" aria-hidden="true">${bars}</div>
+  </div>
+  ${f.editOf ? editBanner(f) : ""}
+  <div class="form">${body}</div>`;
+}
+function editBanner(f) {
+  const r = repo.relatorio(f.editOf);
+  if (!r) return "";
+  const rev = nextRev(r);
+  return `<div class="banner info"><span>Editando <b>${esc(r.numero_relatorio)}</b>. ${r.status === "exportado"
+    ? `Ele já foi exportado, então ao salvar passa para a <b>Revisão ${pad2(rev)}</b>.`
+    : `Ao salvar, continua na Revisão ${pad2(rev)}.`} Exporte de novo depois para atualizar o arquivo.</span></div>`;
+}
+function wizardBar() {
+  const st = S.form.step;
+  return `${st > 1 ? `<button class="btn" data-act="prev">${ICON.back} Voltar</button>` : ""}
+  ${st < 5 ? `<button class="btn primary" data-act="next">Continuar</button>` : `<button class="btn primary" data-act="finish">${S.form.editOf ? "Salvar alterações" : "Finalizar relatório"}</button>`}`;
+}
+/* atividades com as evidências logo acima da descrição, no mesmo bloco (igual ao relatório exportado) */
+function activityBlocks(r) {
+  const ev = numberedEvidence(r);
+  const fig = p => `<div class="ph"><img src="${esc(photoSrc(p))}" data-pid="${esc(p.pid || "")}" alt="Evidência ${p.n}"><span class="tag">Evidência ${p.n}</span></div>`;
+  const blocks = ev.atividades.map((a, i) => `
+    <div class="atv-card">
+      <div class="atv-h"><span class="idx">${i + 1}</span>Atividade ${i + 1}</div>
+      ${a.fotos.length ? `<div class="photos">${a.fotos.map(fig).join("")}</div>` : ""}
+      <p class="prose" style="margin:0">${esc(a.texto || "—")}</p>
+    </div>`).join("") || '<span class="hint">Nenhuma atividade.</span>';
+  const gerais = ev.gerais.length ? `<div class="card wide"><h3>Evidências gerais · ${ev.gerais.length}</h3><div class="photos">${ev.gerais.map(fig).join("")}</div></div>` : "";
+  return { blocks, gerais, total: ev.total };
+}
+
+/* ---------- detalhe ---------- */
+function viewDetalhe() {
+  const r = repo.relatorio(S.ui.detalheId);
+  const back = `<div class="row"><button class="btn ghost sm" data-act="goto" data-to="">${ICON.back} Início</button></div>`;
+  if (!r) return back + `<div class="empty"><b>Relatório não encontrado</b><span>Ele pode ter sido removido.</span></div>`;
+  const ab = activityBlocks(r);
+  const ask = S.ui.confirm === "r:" + r.id;
+  const editing = repo.draft(r.id);
+  return `${back}
+  <div class="detail-h"><span class="pill ${esc(r.status)}" style="align-self:flex-start">${esc(statusLabel(r.status))}</span><div class="num">${esc(r.numero_relatorio)}</div><div class="meta" style="font-size:14px"><span>${esc(r.cliente_nome || "—")}</span><span>${fmtDate(r.data_emissao)}</span><span>Revisão ${pad2(r.revisao)}</span></div></div>
+  <div class="row">
+    <button class="btn primary" data-act="export">${ICON.down} Exportar HTML (R01)</button>
+    <button class="btn" data-act="edit-rep" data-id="${esc(r.id)}">${ICON.edit} ${editing ? "Continuar edição" : "Editar relatório"}</button>
+    <button class="btn" disabled>${ICON.drive} Google Drive · em breve</button>
+  </div>
+  ${editing ? `<div class="banner warn"><span>Há uma edição deste relatório ainda não salva. O arquivo exportado agora usa a versão salva.</span></div>` : ""}
+  ${S.ui.exportMsg ? `<div class="banner ${S.ui.exportErr ? "warn" : "info"}"><span>${S.ui.exportMsg}</span></div>`
+    : r.arquivo ? `<span class="hint">Último arquivo exportado: ${esc(prettyDir(r.arquivo_pasta))} › ${esc(r.arquivo)}${r.exportado_em ? ` · ${new Date(r.exportado_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}` : ""}</span>` : ""}
+  <div class="review form">
+    <div class="card"><h3>1. Identificação</h3><dl>
+      <dt>Responsável</dt><dd>${esc(r.responsavel)}</dd><dt>Departamento</dt><dd>${esc(r.departamento || "—")}</dd>
+      <dt>Data de emissão</dt><dd>${fmtDate(r.data_emissao)}</dd><dt>Cliente</dt><dd>${esc(r.cliente_nome || "—")}</dd></dl></div>
+    <div class="card"><h3>2. Pessoas envolvidas</h3>${(r.pessoas_envolvidas || []).length ? `<dl>${r.pessoas_envolvidas.map(p => `<dt>${esc(p.nome)}</dt><dd>${esc([p.funcao, p.empresa].filter(Boolean).join(" · ") || "—")}</dd>`).join("")}</dl>` : '<span class="hint">Nenhuma pessoa informada.</span>'}</div>
+    <div class="card wide"><h3>3. Atividades e evidências</h3>${ab.blocks}</div>
+    ${ab.gerais}
+    <div class="card"><h3>4. Conclusão e parecer</h3><p class="prose" style="margin:0">${esc(r.observacoes_finais || "—")}</p></div>
+    <div class="card"><h3>5. Validação e assinaturas</h3><div class="grid2">
+      <div>${r.assinatura_responsavel ? `<img class="sigimg" src="${r.assinatura_responsavel}" alt="Assinatura do responsável">` : ""}<div class="hint">Responsável técnico · ${esc(r.responsavel)}</div></div>
+      <div>${r.assinatura_supervisor ? `<img class="sigimg" src="${r.assinatura_supervisor}" alt="Assinatura do supervisor">` : '<span class="hint">Sem assinatura</span>'}<div class="hint">Representante do cliente</div></div></div></div>
+  </div>
+  <div class="row">${ask ? `<span class="confirm">Excluir ${esc(r.numero_relatorio)} e as fotos dele? Isto não pode ser desfeito. <button class="btn sm danger" data-act="rel-del" data-id="${esc(r.id)}">Excluir</button><button class="btn sm" data-act="cancel">Manter</button></span>` : `<button class="btn sm danger" data-act="ask" data-key="r:${esc(r.id)}">${ICON.trash} Excluir relatório</button>`}</div>`;
+}
+
+/* ===================== edição ===================== */
+function getPath(obj, path) { return path.split(".").reduce((o, k) => (o == null ? o : o[k]), obj); }
+function setPath(obj, path, val) { const ks = path.split("."); const last = ks.pop(); ks.reduce((o, k) => o[k], obj)[last] = val; }
+let saveT;
+function autosave() { clearTimeout(saveT); saveT = setTimeout(() => { try { S.form && repo.saveDraft(S.form); } catch (e) { toast("Não foi possível salvar o rascunho: " + e.message); } }, 600); }
+function saveNow() { clearTimeout(saveT); if (S.form) repo.saveDraft(S.form); }
+
+document.addEventListener("input", e => {
+  const el = e.target;
+  if (el.dataset.bind && S.form) { setPath(S.form, el.dataset.bind, el.value); if (el.dataset.manual) S.form.numero_auto = false; autosave(); }
+});
+document.addEventListener("change", async e => {
+  const el = e.target;
+  if (el.dataset.actChange === "cliente") {
+    const c = S.clientes.find(x => x.id === el.value);
+    S.form.cliente_id = c ? c.id : ""; S.form.cliente_nome = c ? c.nome : "";
+    if (c && !S.form.editOf) { S.form.numero_relatorio = previewNumero(c, anoDe(S.form.data_emissao)); S.form.numero_auto = true; }
+    autosave(); rerenderKeepScroll();
+  }
+  if (el.dataset.photo) {
+    const files = [...(el.files || [])]; if (!files.length) return;
+    const list = getPath(S.form, el.dataset.photo);
+    for (const file of files) {
+      try { list.push(savePhoto(await shrink(file))); }
+      catch (err) { toast("Não foi possível ler a foto: " + (err.message || "formato não suportado")); }
+    }
+    el.value = ""; saveNow(); rerenderKeepScroll();
+  }
+  if (el.dataset.restore) {
+    const file = el.files && el.files[0]; if (!file) return;
+    let data = null;
+    try { data = JSON.parse(await file.text()); } catch { data = null; }
+    if (data && data.app === "trackfy" && data.items && typeof data.items === "object") {
+      S.ui.restoreAsk = { count: Object.keys(data.items).length, items: data.items };
+    } else toast("Esse arquivo não é um backup do TRACKFY. Escolha o arquivo trackfy-backup-….json.");
+    el.value = ""; render();
+  }
+});
+
+function shrink(file, max = 1600, q = .78) {
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onerror = () => rej(new Error("leitura falhou"));
+    fr.onload = () => { const img = new Image(); img.onerror = () => rej(new Error("imagem inválida")); img.onload = () => {
+      const s = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement("canvas"); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); res(c.toDataURL("image/jpeg", q));
+    }; img.src = fr.result; };
+    fr.readAsDataURL(file);
+  });
+}
+
+/* ===================== assinatura ===================== */
+function mountSigs() {
+  document.querySelectorAll("canvas[data-sig]").forEach(cv => {
+    const key = cv.dataset.sig, dpr = window.devicePixelRatio || 1, r = cv.getBoundingClientRect();
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+    const ctx = cv.getContext("2d"); ctx.scale(dpr, dpr); ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.lineWidth = 2.4; ctx.strokeStyle = "#0b1240"; ctx.fillStyle = "#0b1240";
+    if (S.form[key]) { const im = new Image(); im.onload = () => ctx.drawImage(im, 0, 0, r.width, r.height); im.src = S.form[key]; }
+    let drawing = false, last = null;
+    const pt = ev => { const b = cv.getBoundingClientRect(); return [ev.clientX - b.left, ev.clientY - b.top]; };
+    cv.addEventListener("pointerdown", ev => { drawing = true; last = pt(ev); cv.setPointerCapture(ev.pointerId); ctx.beginPath(); ctx.arc(last[0], last[1], 1.1, 0, 7); ctx.fill(); });
+    cv.addEventListener("pointermove", ev => { if (!drawing) return; const p = pt(ev); ctx.beginPath(); ctx.moveTo(last[0], last[1]); ctx.lineTo(p[0], p[1]); ctx.stroke(); last = p; });
+    const end = () => { if (!drawing) return; drawing = false;
+      const out = document.createElement("canvas"); out.width = 600; out.height = Math.round(600 * r.height / r.width);
+      const o = out.getContext("2d"); o.fillStyle = "#fff"; o.fillRect(0, 0, out.width, out.height); o.drawImage(cv, 0, 0, out.width, out.height);
+      S.form[key] = out.toDataURL("image/png"); autosave(); };
+    cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
+  });
+}
+
+/* ===================== ações ===================== */
+function validateStep(st) {
+  const f = S.form;
+  if (st === 1) {
+    if (!f.numero_relatorio.trim()) return "Escolha um cliente ou informe o número do relatório.";
+    if (!f.responsavel.trim()) return "Informe o responsável.";
+    if (!f.data_emissao) return "Informe a data de emissão.";
+  }
+  if (st === 2 && !f.atividades_lista.some(a => (a.texto || "").trim())) return "Descreva pelo menos uma atividade.";
+  if (st === 4 && !f.assinatura_responsavel) return "A assinatura do responsável é obrigatória.";
+  return null;
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const a = b.dataset.act, f = S.form;
+  try {
+    switch (a) {
+      case "new": S.form = novoForm(); go("novo"); break;
+      case "goto": if (S.view === "novo") saveNow(); go(b.dataset.to); break;
+      case "open-rep": go("relatorio-" + b.dataset.id); break;
+      case "draft-open": S.form = null; go("rascunho-" + b.dataset.id); break;
+      case "draft-del": { const d = repo.draft(b.dataset.id); if (d) discardDraft(d); else repo.delDraft(b.dataset.id); S.ui.confirm = null; loadAll(); render(); toast(d && d.editOf ? "Alterações descartadas" : "Rascunho excluído"); break; }
+      case "rel-del": {
+        const d = repo.draft(b.dataset.id); if (d && d.editOf) discardDraft(d);
+        const r = repo.relatorio(b.dataset.id); if (r) allPhotos(r).forEach(delPhoto);
+        kv.del("rel_" + b.dataset.id); toast("Relatório excluído"); go(""); break;
+      }
+      case "edit-rep": {
+        const id = b.dataset.id, d = repo.draft(id);
+        if (!(d && d.editOf)) { const r = repo.relatorio(id); if (!r) break; repo.saveDraft(formFromReport(r)); }
+        S.form = null; go("rascunho-" + id); break;
+      }
+      case "ativ-up": case "ativ-down": {
+        const i = +b.dataset.i, j = a === "ativ-up" ? i - 1 : i + 1, L = f.atividades_lista;
+        if (j < 0 || j >= L.length) break;
+        [L[i], L[j]] = [L[j], L[i]]; saveNow(); rerenderKeepScroll();
+        const card = document.getElementById("atv" + j); card?.scrollIntoView({ block: "nearest" });
+        card?.classList.add("moved"); setTimeout(() => card?.classList.remove("moved"), 700);
+        card?.querySelector(`[data-act="${a}"]:not([disabled])`)?.focus();
+        break;
+      }
+      case "ask": S.ui.confirm = b.dataset.key; rerenderKeepScroll(); break;
+      case "cancel": S.ui.confirm = null; rerenderKeepScroll(); break;
+      case "cli-del": repo.delCliente(b.dataset.id); S.ui.confirm = null; loadAll(); render(); toast("Cliente excluído"); break;
+      case "save-draft": saveNow(); toast("Rascunho salvo"); break;
+      case "pessoa-add": f.pessoas_envolvidas.push({ nome: "", funcao: "", empresa: "" }); autosave(); rerenderKeepScroll(); document.getElementById("p_n" + (f.pessoas_envolvidas.length - 1))?.focus(); break;
+      case "pessoa-del": f.pessoas_envolvidas.splice(+b.dataset.i, 1); autosave(); rerenderKeepScroll(); break;
+      case "ativ-add": f.atividades_lista.push({ texto: "", fotos: [] }); autosave(); rerenderKeepScroll(); document.getElementById("a_t" + (f.atividades_lista.length - 1))?.focus(); break;
+      case "ativ-del": { const [rm] = f.atividades_lista.splice(+b.dataset.i, 1); (rm.fotos || []).forEach(releasePhoto); saveNow(); rerenderKeepScroll(); break; }
+      case "photo-del": { const [rm] = getPath(f, b.dataset.path).splice(+b.dataset.i, 1); releasePhoto(rm); saveNow(); rerenderKeepScroll(); break; }
+      case "dictate": { document.querySelector(`[data-bind="${b.dataset.target}"]`)?.focus(); toast("Toque no microfone do teclado para ditar"); break; }
+      case "sig-clear": f[b.dataset.k] = ""; autosave(); rerenderKeepScroll(); break;
+      case "prev": f.step = Math.max(1, f.step - 1); autosave(); render(); window.scrollTo(0, 0); break;
+      case "next": { const err = validateStep(f.step); if (err) { toast(err); break; } f.step++; autosave(); render(); window.scrollTo(0, 0); break; }
+      case "finish": finalizar(); break;
+      case "export": exportar(); break;
+      case "backup": backup(); break;
+      case "restore-ok": restaurar(); break;
+      case "restore-cancel": S.ui.restoreAsk = null; render(); break;
+    }
+  } catch (err) { toast("Erro: " + err.message); }
+});
+
+document.addEventListener("submit", e => {
+  if (e.target.id !== "cliForm") return;
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const nome = String(fd.get("nome") || "").trim();
+  if (!nome) { toast("Informe o nome do cliente."); return; }
+  try {
+    repo.saveCliente({ id: genId(), nome, prefixo_relatorio: String(fd.get("prefixo_relatorio") || "R01").trim().toUpperCase() || "R01", pasta_drive: String(fd.get("pasta_drive") || "").trim(), drive_folder_id: "", createdAt: Date.now() });
+    loadAll(); render(); toast("Cliente cadastrado");
+  } catch (err) { toast("Não foi possível salvar: " + err.message); }
+});
+
+/* ===================== finalizar ===================== */
+function finalizar() {
+  const f = S.form;
+  for (const s of [1, 2, 4]) { const err = validateStep(s); if (err) { toast(err); return; } }
+  const old = f.editOf ? repo.relatorio(f.editOf) : null;
+  let numero = f.numero_relatorio.trim();
+  const cliente = repo.clientes().find(c => c.id === f.cliente_id);
+  if (!old && cliente && f.numero_auto) numero = reservarNumero(cliente, anoDe(f.data_emissao));
+  const atividades = f.atividades_lista.filter(a => (a.texto || "").trim() || a.fotos.length).map(a => ({ texto: a.texto || "", texto_formatado: "", fotos: a.fotos }));
+  const extra = old
+    ? { revisao: nextRev(old), createdAt: old.createdAt || Date.now(), updatedAt: Date.now(),
+        exportado_em: old.exportado_em || null, arquivo: old.arquivo || "", arquivo_pasta: old.arquivo_pasta || "" }
+    : { revisao: 0, createdAt: Date.now() };
+  repo.saveRelatorio({
+    ...extra,
+    id: f.id, numero_relatorio: numero, cliente_id: f.cliente_id || "", cliente_nome: f.cliente_nome || "",
+    responsavel: f.responsavel.trim(), data_emissao: f.data_emissao, departamento: f.departamento || "",
+    pessoas_envolvidas: f.pessoas_envolvidas.filter(p => p.nome || p.funcao || p.empresa),
+    atividades: atividades.map(a => a.texto).join("\n\n"), atividades_formatado: "", atividades_lista: atividades,
+    observacoes_finais: f.observacoes_finais || "", observacoes_formatado: "", fotos: f.fotos,
+    assinatura_responsavel: f.assinatura_responsavel, assinatura_supervisor: f.assinatura_supervisor || "",
+    status: "concluido", exportado_drive: false, drive_file_id: "", audio_transcricao: "",
+  });
+  if (old) { /* apaga do aparelho as fotos que saíram do relatório na edição */
+    const now = new Set(allPhotos(f).map(p => p.pid));
+    allPhotos(old).filter(p => !now.has(p.pid)).forEach(delPhoto);
+  }
+  repo.setCfg({ ...repo.cfg(), responsavel: f.responsavel.trim() });
+  repo.delDraft(f.id);
+  S.form = null;
+  toast(old ? `Alterações salvas · ${numero} Revisão ${pad2(extra.revisao)}` : `Relatório ${numero} emitido`);
+  go("relatorio-" + f.id);
+}
+
+/* ===================== exportação R01 ===================== */
+function buildR01(r) {
+  const e = esc;
+  const ev = numberedEvidence(r);
+  const fig = p => `<figure><img src="${e(photoSrc(p))}" alt="Evidência ${p.n}"><figcaption>Evidência ${p.n}</figcaption></figure>`;
+  const grid = list => `<div class="grid${list.length === 1 ? " one" : ""}">${list.map(fig).join("")}</div>`;
+  const atividadesHtml = ev.atividades.map((a, i) => `
+<div class="atv">
+  <div class="atv-h">Atividade ${i + 1}${a.fotos.length ? ` <span>· Evidência${a.fotos.length > 1 ? `s ${a.fotos[0].n} a ${a.fotos[a.fotos.length - 1].n}` : ` ${a.fotos[0].n}`}</span>` : ""}</div>
+  ${a.fotos.length ? grid(a.fotos) : ""}
+  <div class="atv-d"><div class="lbl">Descrição da atividade</div><p class="txt">${e(a.texto || "—")}</p></div>
+</div>`).join("") || `<p class="txt">Nenhuma atividade registrada.</p>`;
+  const geraisHtml = ev.gerais.length ? `<div class="atv"><div class="atv-h">Evidências gerais</div>${grid(ev.gerais)}</div>` : "";
+  const logo = `<svg width="44" height="44" viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#1b3bf2"/><path d="M11 25l9-9 9 9" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 29h10" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/></svg>`;
+  const sec = (n, t) => `<h2 class="sec"><span>${n}</span>${t}</h2>`;
+  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e(r.numero_relatorio)} · Relatório de Atividades</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+@page{size:A4;margin:14mm}
+body{font-family:Figtree,Arial,sans-serif;color:#141832;font-size:11pt;margin:0;background:#fff}
+.page{max-width:190mm;margin:0 auto;padding:10mm 4mm}
+.head{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;border-bottom:3px solid #1b3bf2;padding-bottom:10px}
+.head h1{text-align:center;font-size:16pt;margin:0;letter-spacing:.02em}
+.head .brand{font-weight:800;font-size:10pt;color:#1b3bf2;margin-top:2px;text-align:center}
+.ctl{border-collapse:collapse;font-size:9pt}.ctl td{border:1px solid #c9cede;padding:3px 8px}.ctl td:first-child{background:#eef0f6;font-weight:700}
+.sec{background:#1b3bf2;color:#fff;font-size:11pt;padding:6px 10px;margin:18px 0 8px;border-radius:3px;display:flex;gap:10px}
+table.t{width:100%;border-collapse:collapse;font-size:10pt}
+table.t th,table.t td{border:1px solid #c9cede;padding:6px 8px;text-align:left;vertical-align:top}
+table.t th{background:#eef0f6;width:32%}table.t tr:nth-child(even) td{background:#f8f9fc}table.p th{width:auto}
+.txt{white-space:pre-wrap;line-height:1.55;margin:0 0 8px}
+.atv{border:1px solid #c9cede;border-radius:3px;margin:0 0 12px}
+.atv-h{background:#eef0f6;border-bottom:1px solid #c9cede;padding:6px 10px;font-weight:700;font-size:10.5pt;break-after:avoid}
+.atv-h span{font-weight:600;color:#4b516d;font-size:9.5pt}
+.atv-d{padding:8px 10px 2px;border-top:1px solid #e1e4ee}
+.atv-d .lbl{font-size:8.5pt;font-weight:700;color:#4b516d;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
+.atv-h + .atv-d{border-top:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px}
+.grid.one{grid-template-columns:minmax(0,120mm);justify-content:center}
+.grid figure{margin:0;border:1px solid #c9cede;padding:6px;break-inside:avoid}
+.grid img{width:100%;height:62mm;object-fit:cover;display:block}
+.grid.one img{height:80mm}
+.grid figcaption{font-size:9pt;color:#141832;font-weight:700;margin-top:4px}
+.sig{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:10px}.sig div{text-align:center}.sig img{height:28mm;max-width:100%;object-fit:contain}
+.sig .ln{border-top:1px solid #141832;padding-top:4px;font-size:9.5pt;font-weight:700}.sig .sub{font-size:9pt;color:#4b516d}
+footer{margin-top:24px;border-top:1px solid #c9cede;padding-top:6px;font-size:8.5pt;color:#4b516d;display:flex;justify-content:space-between}
+</style></head><body><div class="page">
+<div class="head">${logo}<div><h1>RELATÓRIO DE ATIVIDADES</h1><div class="brand">TRACKFY | WAKECAP</div></div>
+<table class="ctl"><tr><td>Código</td><td>${e(r.numero_relatorio)}</td></tr><tr><td>Revisão</td><td>${pad2(r.revisao)}</td></tr><tr><td>Data</td><td>${fmtDate(r.data_emissao)}</td></tr></table></div>
+${sec("1.", "IDENTIFICAÇÃO")}
+<table class="t"><tr><th>Cliente</th><td>${e(r.cliente_nome || "—")}</td></tr><tr><th>Responsável técnico</th><td>${e(r.responsavel)}</td></tr><tr><th>Departamento</th><td>${e(r.departamento || "—")}</td></tr><tr><th>Data de emissão</th><td>${fmtDate(r.data_emissao)}</td></tr><tr><th>Nº do relatório</th><td>${e(r.numero_relatorio)}</td></tr></table>
+${sec("2.", "PESSOAS ENVOLVIDAS")}
+<table class="t p"><tr><th>Nome</th><th>Função</th><th>Empresa</th></tr>${(r.pessoas_envolvidas || []).length ? r.pessoas_envolvidas.map(p => `<tr><td>${e(p.nome)}</td><td>${e(p.funcao)}</td><td>${e(p.empresa)}</td></tr>`).join("") : `<tr><td colspan="3">Não informado</td></tr>`}</table>
+${sec("3.", "ATIVIDADES E EVIDÊNCIAS FOTOGRÁFICAS")}
+${atividadesHtml}
+${geraisHtml}
+${sec("4.", "CONCLUSÃO E PARECER")}
+<p class="txt">${e(r.observacoes_finais || "—")}</p>
+${sec("5.", "VALIDAÇÃO E ASSINATURAS")}
+<div class="sig"><div>${r.assinatura_responsavel ? `<img src="${r.assinatura_responsavel}" alt="">` : `<div style="height:28mm"></div>`}<div class="ln">${e(r.responsavel)}</div><div class="sub">Responsável Técnico</div></div>
+<div>${r.assinatura_supervisor ? `<img src="${r.assinatura_supervisor}" alt="">` : `<div style="height:28mm"></div>`}<div class="ln">&nbsp;</div><div class="sub">Representante do Cliente</div></div></div>
+<footer><span>Gerado em ${e(new Date().toLocaleString("pt-BR"))} · TRACKFY | WAKECAP</span><span>Página 1 de 1</span></footer>
+</div></body></html>`;
+}
+function exportar() {
+  const r = repo.relatorio(S.ui.detalheId); if (!r) return;
+  const nome = `${safeName(r.numero_relatorio).replace(/\s+/g, "_") || "relatorio"}_Rev${pad2(r.revisao)}.html`;
+  const pasta = `Relatorios/${safeName(r.cliente_nome) || "Sem cliente"}`;
+  S.ui.exportErr = false;
+  try {
+    const dir = kv.saveFile(`${pasta}/${nome}`, buildR01(r));
+    repo.saveRelatorio({ ...r, status: "exportado", exportado_em: Date.now(), arquivo: nome, arquivo_pasta: dir });
+    S.ui.exportMsg = dir
+      ? `Arquivo <b>${esc(nome)}</b> salvo em <b>${esc(prettyDir(dir))}</b>. Abra pelo app Arquivos (Meus Arquivos) e compartilhe por e-mail, WhatsApp ou Drive.`
+      : `Arquivo <b>${esc(nome)}</b> baixado.`;
+  } catch (err) { S.ui.exportErr = true; S.ui.exportMsg = "Não foi possível salvar o arquivo: " + esc(err.message); }
+  render();
+}
+
+/* ===================== backup ===================== */
+function backup() {
+  const items = {};
+  for (const p of ["cli_", "num_", "rel_", "pho_", "dft_", "cfg"]) for (const k of kv.list(p)) items[k] = kv.get(k);
+  const nome = `trackfy-backup-${today()}.json`;
+  try {
+    const dir = kv.saveFile(`Backups/${nome}`, JSON.stringify({ app: "trackfy", version: 1, createdAt: new Date().toISOString(), items }));
+    toast(dir ? `Backup salvo em ${prettyDir(dir)} (${Object.keys(items).length} itens)` : "Backup baixado");
+  } catch (err) { toast("Falha no backup: " + err.message); }
+}
+function restaurar() {
+  const items = S.ui.restoreAsk && S.ui.restoreAsk.items; if (!items) return;
+  let n = 0;
+  for (const [k, v] of Object.entries(items)) { if (/^(cli_|num_|rel_|pho_|dft_)[\w-]+$|^cfg$/.test(k) && typeof v === "string") { kv.put(k, v); n++; } }
+  photoCache.clear(); S.ui.restoreAsk = null; loadAll(); render(); toast(`${n} itens restaurados`);
+}
+
+window.addEventListener("hashchange", route);
+let resizeT, lastW = window.innerWidth;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeT);
+  resizeT = setTimeout(() => {
+    if (window.innerWidth === lastW) return; /* teclado abrindo muda só a altura */
+    lastW = window.innerWidth;
+    if (S.view === "novo" && S.form && S.form.step === 4) rerenderKeepScroll();
+  }, 200);
+});
+document.addEventListener("visibilitychange", () => { if (document.hidden && S.form) { try { saveNow(); } catch {} } });
+
+/* ===================== iPhone/iPad: exportar e backup pelo menu Compartilhar ===================== */
+let pendingFile = null;
+function offerFile(file, title, hint, onDone) {
+  pendingFile = { file, onDone };
+  $("#pwaShareTitle").textContent = title;
+  $("#pwaShareHint").textContent = hint;
+  $("#pwaShare").hidden = false;
+  $("#pwaShareBtn").focus();
+}
+function closeOffer() { pendingFile = null; $("#pwaShare").hidden = true; }
+function downloadFile(o) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(o.file); a.download = o.file.name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  closeOffer(); if (o.onDone) o.onDone("download");
+  toast("Arquivo baixado. No iPhone/iPad, veja em Arquivos › Downloads.");
+}
+async function shareFile() {
+  const o = pendingFile; if (!o) return;
+  let canShare = false;
+  try { canShare = !!(navigator.canShare && navigator.canShare({ files: [o.file] })); } catch { canShare = false; }
+  if (!canShare) { downloadFile(o); return; }
+  try {
+    await navigator.share({ files: [o.file], title: o.file.name }); /* chamado direto no toque, como o iOS exige */
+    closeOffer(); if (o.onDone) o.onDone("share");
+    toast("Pronto: arquivo salvo ou enviado.");
+  } catch (err) {
+    if (err && err.name === "AbortError") return; /* a pessoa fechou o menu: mantém o painel */
+    downloadFile(o);
+  }
+}
+$("#pwaShareBtn").addEventListener("click", shareFile);
+$("#pwaShareClose").addEventListener("click", closeOffer);
+
+exportar = async function () {
+  const r = repo.relatorio(S.ui.detalheId); if (!r) return;
+  const nome = `${safeName(r.numero_relatorio).replace(/\s+/g, "_") || "relatorio"}_Rev${pad2(r.revisao)}.html`;
+  S.ui.exportErr = false;
+  try {
+    await kv.loadPhotos(allPhotos(r).map(p => "pho_" + p.pid));
+    const html = buildR01(r);
+    offerFile(new File([html], nome, { type: "text/html" }), `Relatório ${r.numero_relatorio} pronto`,
+      "Toque em Salvar / compartilhar e escolha “Salvar em Arquivos” (na primeira vez, crie a pasta TRACKFY), Mail, WhatsApp ou Drive.",
+      () => {
+        const cur = repo.relatorio(r.id);
+        if (cur) repo.saveRelatorio({ ...cur, status: "exportado", exportado_em: Date.now(), arquivo: nome, arquivo_pasta: "Arquivos/" });
+        S.ui.exportMsg = `Arquivo <b>${esc(nome)}</b> exportado.`;
+        if (S.view === "detalhe" && S.ui.detalheId === r.id) render();
+      });
+  } catch (err) {
+    S.ui.exportErr = true; S.ui.exportMsg = "Não foi possível gerar o arquivo: " + esc(err && err.message || err); render();
+  }
+};
+
+backup = async function () {
+  toast("Preparando o backup…");
+  try {
+    await kv.loadPhotos(kv.list("pho_"));
+    const items = {};
+    for (const p of ["cli_", "num_", "rel_", "pho_", "dft_", "cfg"]) for (const k of kv.list(p)) { const v = kv.get(k); if (v != null) items[k] = v; }
+    const json = JSON.stringify({ app: "trackfy", version: 1, createdAt: new Date().toISOString(), items });
+    kv.forgetPhotos();
+    offerFile(new File([json], `trackfy-backup-${today()}.json`, { type: "application/json" }),
+      `Backup pronto (${Object.keys(items).length} itens)`,
+      "Salve em Arquivos, iCloud Drive ou Google Drive. Para levar os dados a outro aparelho, use Restaurar backup lá.", null);
+  } catch (err) { toast("Falha no backup: " + (err && err.message || err)); }
+};
+
+/* ===================== instalação na Tela de Início ===================== */
+(function installHint() {
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const standalone = navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+  let dismissed = false;
+  try { dismissed = localStorage.getItem("trackfy.hint") === "1"; } catch {}
+  if (ios && !standalone && !dismissed) $("#installHint").hidden = false;
+  $("#installHintClose").addEventListener("click", () => {
+    $("#installHint").hidden = true;
+    try { localStorage.setItem("trackfy.hint", "1"); } catch {}
+  });
+})();
+
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+}
+
+$("#net").lastElementChild.textContent = "No aparelho";
+kv.ready.then(() => route());
+
+</script>
+</body></html>
